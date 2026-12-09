@@ -1,0 +1,2 @@
+# No secrets are required for Step 02 (unauthenticated notes server on Workers KV).
+# Keep real secrets in .dev.vars locally (gitignored) and use `wrangler secret put` in production.
