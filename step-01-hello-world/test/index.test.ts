@@ -1,6 +1,10 @@
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
+const PROTOCOL_VERSION = "2026-07-28";
+const PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVersion";
+const CLIENT_CAPABILITIES_META_KEY = "io.modelcontextprotocol/clientCapabilities";
+
 interface JsonRpcResult {
   jsonrpc: string;
   id: number | string | null;
@@ -23,7 +27,9 @@ async function parseMcpResponse(response: Response): Promise<JsonRpcResult> {
     }
     return JSON.parse(dataLine.slice("data:".length).trim()) as JsonRpcResult;
   }
-  throw new Error(`Unexpected content-type "${contentType}" (status ${response.status}): ${await response.text()}`);
+  throw new Error(
+    `Unexpected content-type "${contentType}" (status ${response.status}): ${await response.text()}`,
+  );
 }
 
 async function postMcp(
@@ -31,18 +37,31 @@ async function postMcp(
   params: Record<string, unknown> = {},
   id: number | string = 1,
 ): Promise<{ status: number; body: JsonRpcResult }> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    "MCP-Protocol-Version": PROTOCOL_VERSION,
+    "Mcp-Method": method,
+  };
+
+  if (method === "tools/call" && typeof params.name === "string") {
+    headers["Mcp-Name"] = params.name;
+  }
+
   const request = new Request("https://example.com/mcp", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2026-07-28",
-    },
+    headers,
     body: JSON.stringify({
       jsonrpc: "2.0",
       id,
       method,
-      params,
+      params: {
+        ...params,
+        _meta: {
+          [PROTOCOL_VERSION_META_KEY]: PROTOCOL_VERSION,
+          [CLIENT_CAPABILITIES_META_KEY]: {},
+        },
+      },
     }),
   });
 
@@ -100,6 +119,7 @@ describe("learn-mcp-step-01 MCP server", () => {
       2,
     );
     expect(defaultRes.status).toBe(200);
+    expect(defaultRes.body.error).toBeUndefined();
     expect(defaultRes.body.result?.isError).not.toBe(true);
     const defaultStructured = defaultRes.body.result?.structuredContent as { timezone?: string; isoUtc?: string };
     expect(defaultStructured?.timezone).toBe("UTC");
@@ -111,6 +131,7 @@ describe("learn-mcp-step-01 MCP server", () => {
       3,
     );
     expect(karachiRes.status).toBe(200);
+    expect(karachiRes.body.error).toBeUndefined();
     expect(karachiRes.body.result?.isError).not.toBe(true);
     const karachiStructured = karachiRes.body.result?.structuredContent as { timezone?: string };
     expect(karachiStructured?.timezone).toBe("Asia/Karachi");
@@ -123,13 +144,24 @@ describe("learn-mcp-step-01 MCP server", () => {
       4,
     );
     expect(status).toBe(200);
+    expect(body.error).toBeUndefined();
     expect(body.result?.isError).toBe(true);
     const content = (body.result?.content ?? []) as Array<{ type: string; text: string }>;
     expect(content[0]?.text).toContain("Invalid IANA timezone");
   });
 
+  it("rejects empty or whitespace-only names in greet", async () => {
+    const { status, body } = await postMcp(
+      "tools/call",
+      { name: "greet", arguments: { name: "   " } },
+      5,
+    );
+    expect(status).toBe(200);
+    expect(body.result?.isError).toBe(true);
+  });
+
   it("returns 404 for non-/mcp routes", async () => {
-    const response = await exports.default.fetch(new Request("https://example.com/"));
+    const response = await exports.default.fetch(new Request("http://localhost/"));
     expect(response.status).toBe(404);
   });
 });
