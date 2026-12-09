@@ -1,0 +1,2 @@
+# No secrets are required for Step 01 (unauthenticated Hello World server).
+# Keep real secrets in .dev.vars locally (gitignored) and use `wrangler secret put` in production.
