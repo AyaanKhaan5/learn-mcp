@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.ayangood49.workers.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "a7b78ed8-76fd-447e-81ae-5a3013981550",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
