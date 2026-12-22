@@ -61,6 +61,7 @@ The step 6 sales server, made multi-tenant by design:
 - A `tenant` module that resolves `{ orgId, userId, role, tier }` once per request from the token and hands it to every handler, plus helpers: `tenantKey()` for KV, `tenantObjectName()` for Durable Objects, and a `TenantEnvelope` type for queue messages, Workflow params, tasks and events.
 - A tenant router: shared-tier companies go through the shared Hyperdrive config with row-level security, and an enterprise company goes through its own Hyperdrive config to its own Neon database, with the same migrations applied to both.
 - Company tools: `list_my_companies`, `get_company_settings`, `update_company_settings` (admin only, cached in KV under `org:<orgId>:settings`), `invite_member` and `remove_member` (admin only).
+- An admin-only `inspect_tenant_database` tool that reports the database name, connector role, transaction tenant ID, Hyperdrive binding and isolation tier without returning business rows.
 - Optional: per-company single sign-on, linking one company's OIDC provider to its organization.
 - `test/tenancy/`: a cross-tenant suite with two companies (one shared, one dedicated) that tries guessed order IDs, resource URIs, KV keys, a tool with its `WHERE` clause removed, switching to a company you don't belong to, and access after removal. Every attempt must fail.
 
@@ -119,7 +120,7 @@ Add a tenant module that resolves { orgId, userId, role, tier } once per request
 **4. Route shared and dedicated tenants.**
 
 ```text
-Add a tenants table (org_id, tier, database binding name) and a tenant router that returns the right database client: shared-tier companies use the shared Hyperdrive config with the company set for one transaction (as in step 6), and an enterprise company uses its own Hyperdrive config pointing at its own Neon database. Create that dedicated database, apply the same numbered migrations to both, and add an npm script that runs migrations across every tenant database. Make sure no tool code knows which tier it is using.
+Add a tenants table (org_id, tier, database binding name) and a tenant router that returns the right database client: shared-tier companies use the shared Hyperdrive config with the company set for one transaction (as in step 6), and an enterprise company uses its own Hyperdrive config pointing at its own Neon database. Create that dedicated database, apply the same numbered migrations to both, and add an npm script that runs migrations across every tenant database. Add an admin-only `inspect_tenant_database` tool that reports `current_database()`, `current_user`, `current_setting('app.tenant_id', true)`, the selected binding and tier, so you can prove which database each company reaches without exposing business rows. Make sure no other tool code knows which tier it is using.
 ```
 
 **5. Company settings, members and switching.**
@@ -143,7 +144,7 @@ Create test/tenancy/ (inside the existing test/ folder, so the copied Vitest con
 **8. Deploy and test.**
 
 ```text
-Deploy, then give me prompts to try in Claude and ChatGPT as two users in different companies: list orders, change settings as a member (refused) and as an admin, reconnect as a different company, and ask for another company's order by ID (refused). Include a user in two companies who picks each in turn on the deployed server, because a company picker that works locally can loop once deployed. Show me how to confirm which database each company's queries reached.
+Deploy, then give me prompts to try in Claude and ChatGPT as two users in different companies: list orders, call `inspect_tenant_database`, change settings as a member (refused) and as an admin, reconnect as a different company, and ask for another company's order by ID (refused). Include a user in two companies who picks each in turn on the deployed server, because a company picker that works locally can loop once deployed. Compare the database name, tenant ID and binding reported for each company.
 ```
 
 ## Testing targets

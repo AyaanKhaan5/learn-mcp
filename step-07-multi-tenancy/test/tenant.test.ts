@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import {
+  resolveTenantContext,
+  tenantEnvelope,
+  tenantKey,
+  tenantObjectName,
+  type TenantContext,
+} from "../src/tenant";
+
+const ctx: TenantContext = {
+  orgId: "org-brightline",
+  userId: "user-ana",
+  role: "admin",
+  tier: "shared",
+  databaseBindingName: "HYPERDRIVE_SHARED",
+};
+
+describe("tenant helpers", () => {
+  it("creates tenant-scoped keys and Durable Object names", () => {
+    expect(tenantKey(ctx, "settings")).toBe("org:org-brightline:settings");
+    expect(tenantObjectName(ctx, "draft")).toBe("org:org-brightline:user:user-ana:draft");
+  });
+
+  it("creates a tenant envelope", () => {
+    expect(tenantEnvelope(ctx, "req-123")).toEqual({
+      orgId: "org-brightline",
+      userId: "user-ana",
+      requestId: "req-123",
+    });
+  });
+
+  it("returns no context after membership removal", async () => {
+    const db = {
+      prepare: () => ({
+        bind: () => ({
+          first: async () => null,
+        }),
+      }),
+    } as unknown as D1Database;
+
+    await expect(
+      resolveTenantContext(db, "user-ana", "org-brightline"),
+    ).resolves.toBeNull();
+  });
+
+  it("reads the current role and enterprise tier", async () => {
+    let query = 0;
+    const db = {
+      prepare: () => ({
+        bind: () => ({
+          first: async () => {
+            query += 1;
+            if (query === 1) return { role: "member" };
+            return { tier: "enterprise", database_binding_name: "HYPERDRIVE_ENTERPRISE" };
+          },
+        }),
+      }),
+    } as unknown as D1Database;
+
+    await expect(
+      resolveTenantContext(db, "user-ana", "org-brightline"),
+    ).resolves.toEqual({
+      orgId: "org-brightline",
+      userId: "user-ana",
+      role: "member",
+      tier: "enterprise",
+      databaseBindingName: "HYPERDRIVE_ENTERPRISE",
+    });
+  });
+});

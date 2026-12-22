@@ -1,0 +1,17 @@
+# Copy this file to .dev.vars for local development (never commit .dev.vars).
+# Generate a local secret with: openssl rand -base64 32
+# In production, set BETTER_AUTH_SECRET via: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-random-32-byte-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Comma-separated HTTPS origins approved for this company's OIDC issuer/discovery endpoints.
+SSO_TRUSTED_IDP_ORIGINS=https://idp.example.com
+# Keep the migration role local; do not set it as a Worker secret.
+MIGRATION_DATABASE_URL=postgresql://replace-with-neon-migration-role-and-password@replace-with-neon-host/replace-with-neon-database
+MIGRATION_TENANT_ID=demo-stockroom
+# Shared and enterprise Neon migration URLs are loaded explicitly by db:migrate:all.
+MIGRATION_SHARED_DATABASE_URL=postgresql://replace-with-neon-migration-role-and-password@replace-with-neon-host/replace-with-neon-database
+MIGRATION_ENTERPRISE_DATABASE_URL=
+# Local PostgreSQL admin URL used only by the disposable test database runner.
+TEST_DATABASE_ADMIN_URL=postgresql://postgres:replace-with-local-password@localhost:5432/postgres
+# For cf dev, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_SHARED in the shell
+# to the stockroom_connector connection string for the step-07 development branch.
