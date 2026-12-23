@@ -3,6 +3,7 @@ node_modules/
 dist/
 coverage/
 *.log
+/step-09-generative-ui-mcp-apps/src/generated/widgets.ts
 
 # Cloudflare Wrangler local state
 .wrangler/

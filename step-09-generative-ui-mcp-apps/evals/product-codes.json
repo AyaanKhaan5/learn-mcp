@@ -1,0 +1,43 @@
+{
+  "products": [
+    {
+      "sku": "THERMAL-LABEL-ROLL",
+      "name": "Thermal label roll",
+      "description": "Labels that print clear barcodes and product identifiers on thermal printers."
+    },
+    {
+      "sku": "SHIPPING-TAPE",
+      "name": "Shipping tape",
+      "description": "Clear adhesive tape for sealing cartons and parcels during dispatch."
+    },
+    {
+      "sku": "SHELF-LABEL-HOLDER",
+      "name": "Shelf label holder",
+      "description": "Transparent holders that keep price and stock labels visible on retail shelves."
+    },
+    {
+      "sku": "A4-COPY-PAPER",
+      "name": "A4 copy paper",
+      "description": "Standard white A4 paper for office printing, copying, and everyday records."
+    },
+    {
+      "sku": "KRAFT-MAILER-PACK",
+      "name": "Kraft mailer pack",
+      "description": "Reusable kraft paper mailers for shipping flat goods and printed materials."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which product has SKU THERMAL-LABEL-ROLL?",
+      "expectedSku": "THERMAL-LABEL-ROLL"
+    },
+    {
+      "question": "Which item uses code SHIPPING-TAPE?",
+      "expectedSku": "SHIPPING-TAPE"
+    },
+    {
+      "question": "Find the product with code SHELF-LABEL-HOLDER.",
+      "expectedSku": "SHELF-LABEL-HOLDER"
+    }
+  ]
+}

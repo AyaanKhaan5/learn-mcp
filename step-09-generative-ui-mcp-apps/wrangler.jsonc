@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-09",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-09.ayangood49.workers.dev",
+    "SSO_TRUSTED_IDP_ORIGINS": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-09-auth",
+      "database_id": "d7341610-6530-4900-8c07-31aded59cfd1",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_SETTINGS",
+      "id": "4ca3784a83454f3daed1306e3ac4dfb6"
+    }
+  ],
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE_SHARED",
+      "id": "f56f1344d7db4cb78cf092cb17741ea6",
+      "localConnectionString": "postgresql://stockroom_connector:replace-with-password@ep-steep-sound-bnsrrqen-pooler.c-10.us-east-2.aws.neon.tech/neondb"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "61951f0611434331a9f877ff737d0501",
+      "localConnectionString": "postgresql://stockroom_connector:replace-with-password@ep-summer-breeze-bo2rxgds-pooler.c-11.us-east-2.aws.neon.tech/stockroom_step07"
+    }
+  ]
+}
