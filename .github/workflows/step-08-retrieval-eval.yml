@@ -1,0 +1,33 @@
+name: Step 08 retrieval evaluation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/step-08-retrieval-eval.yml"
+      - "step-08-semantic-search-pgvector/**"
+  push:
+    paths:
+      - ".github/workflows/step-08-retrieval-eval.yml"
+      - "step-08-semantic-search-pgvector/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval-eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - run: npm run eval:retrieval
+        env:
+          EMBEDDINGS_MODE: test

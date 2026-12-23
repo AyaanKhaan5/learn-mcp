@@ -1,0 +1,43 @@
+﻿{
+  "name": "learn-mcp-step-08",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "test:mcp-live": "node --env-file=.dev.vars node_modules/vitest/vitest.mjs run --config vitest.mcp-live.config.ts",
+    "test:postgres": "node --env-file=.dev.vars scripts/test-postgres.mjs",
+    "db:verify": "node --env-file=.dev.vars scripts/verify-neon.mjs",
+    "db:explain": "node --env-file=.dev.vars scripts/explain-retrieval.mjs",
+    "db:migrate": "node --env-file=.dev.vars scripts/migrate.mjs",
+    "db:migrate:all": "node --env-file=.dev.vars scripts/migrate-all.mjs",
+    "db:anomalies": "node --env-file=.dev.vars scripts/demo-anomalies.mjs",
+    "embed": "node --env-file=.dev.vars --env-file=.secrets/embeddings.env scripts/embed.mjs",
+    "eval:retrieval": "node --env-file-if-exists=.secrets/embeddings.env scripts/eval-retrieval.mjs",
+    "eval:product-codes": "node scripts/eval-product-codes.mjs",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/sso": "1.7.30",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.35.1",
+    "better-auth": "1.7.30",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "auth": "1.7.30",
+    "cf": "1.2.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "4.172.1"
+  }
+}
