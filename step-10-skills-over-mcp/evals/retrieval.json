@@ -1,0 +1,83 @@
+{
+  "threshold": 0.62,
+  "testThreshold": 0.47,
+  "topK": 3,
+  "minimumFoundInTopThree": 10,
+  "minimumCorrectAbstentions": 2,
+  "companies": [
+    {
+      "orgId": "company-alpha",
+      "documentId": "company-alpha-sales-policy",
+      "policyFile": "../policies/company-alpha.md",
+      "questions": [
+        {
+          "id": "alpha-discount-approval",
+          "question": "What discount rate needs an account manager's approval?",
+          "expected": { "documentId": "company-alpha-sales-policy", "line": 3 }
+        },
+        {
+          "id": "alpha-opened-return-approval",
+          "question": "Can opened or used items be returned, and who needs to approve it?",
+          "expected": { "documentId": "company-alpha-sales-policy", "line": 4 }
+        },
+        {
+          "id": "alpha-return-window",
+          "question": "How many days do we allow opened or used item returns?",
+          "expected": { "documentId": "company-alpha-sales-policy", "line": 4 }
+        },
+        {
+          "id": "alpha-new-credit",
+          "question": "What credit terms apply to new customers before their review is approved?",
+          "expected": { "documentId": "company-alpha-sales-policy", "line": 5 }
+        },
+        {
+          "id": "alpha-net-30",
+          "question": "After how many on-time payments may existing customers receive net-30 credit terms?",
+          "expected": { "documentId": "company-alpha-sales-policy", "line": 6 }
+        },
+        {
+          "id": "alpha-delivery-hours-abstain",
+          "question": "Does the policy set delivery hours for weekend shipments?",
+          "expected": "abstain"
+        }
+      ]
+    },
+    {
+      "orgId": "company-beta",
+      "documentId": "company-beta-sales-policy",
+      "policyFile": "../policies/company-beta.md",
+      "questions": [
+        {
+          "id": "beta-discount-approval",
+          "question": "At what discount does a regional sales director need to approve?",
+          "expected": { "documentId": "company-beta-sales-policy", "line": 3 }
+        },
+        {
+          "id": "beta-opened-return-proof",
+          "question": "Can we return opened goods when we still have proof of purchase?",
+          "expected": { "documentId": "company-beta-sales-policy", "line": 4 }
+        },
+        {
+          "id": "beta-return-window",
+          "question": "How many days is the return period for used items?",
+          "expected": { "documentId": "company-beta-sales-policy", "line": 4 }
+        },
+        {
+          "id": "beta-new-credit",
+          "question": "May new customers use a deposit instead of full prepayment?",
+          "expected": { "documentId": "company-beta-sales-policy", "line": 5 }
+        },
+        {
+          "id": "beta-net-30",
+          "question": "How many on-time payments does an approved account need for net-30?",
+          "expected": { "documentId": "company-beta-sales-policy", "line": 6 }
+        },
+        {
+          "id": "beta-warranty-abstain",
+          "question": "What warranty period applies to electronics?",
+          "expected": "abstain"
+        }
+      ]
+    }
+  ]
+}
