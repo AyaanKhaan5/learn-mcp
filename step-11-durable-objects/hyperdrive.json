@@ -1,0 +1,15 @@
+{
+  "name": "learn-mcp-step-11-shared",
+  "origin": {
+    "scheme": "postgres",
+    "host": "ep-misty-band-bnrz3ja2-pooler.c-10.us-east-2.aws.neon.tech",
+    "port": 5432,
+    "database": "neondb",
+    "user": "stockroom_connector"
+  },
+  "caching": {
+    "disabled": true,
+    "max_age": 0,
+    "stale_while_revalidate": 0
+  }
+}
