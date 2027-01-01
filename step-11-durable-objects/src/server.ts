@@ -284,6 +284,13 @@ function structured<T extends Record<string, unknown>>(summary: string, data: T)
   };
 }
 
+function structuredWithJson<T extends Record<string, unknown>>(summary: string, data: T) {
+  return structured(`${summary}\n\n${JSON.stringify(data, null, 2)}`, data);
+}
+
+const withJson = (summary: string, data: Record<string, unknown>) =>
+  `${summary}\n\n${JSON.stringify(data, null, 2)}`;
+
 async function runSalesQuery<T extends Record<string, unknown>>(
   runInTenant: TenantDatabaseRunner,
   tenant: TenantContext,
@@ -908,7 +915,7 @@ export function createSalesToolHandlers(
         ctx,
         "list_top_customers",
         (client) => listTopCustomers(client, ctx.orgId, limit),
-        (data) => `Found ${data.customers.length} top customer(s).`,
+        (data) => withJson(`Found ${data.customers.length} top customer(s).`, data),
       ),
     listTopProducts: ({ limit }: z.infer<typeof TopItemsSchema>) =>
       runSalesQuery(
@@ -916,7 +923,7 @@ export function createSalesToolHandlers(
         ctx,
         "list_top_products",
         (client) => listTopProducts(client, ctx.orgId, limit),
-        (data) => `Found ${data.products.length} top product(s).`,
+        (data) => withJson(`Found ${data.products.length} top product(s).`, data),
       ),
     describeSchema: () =>
       runSalesQuery(
@@ -932,7 +939,7 @@ export function createSalesToolHandlers(
         ctx,
         "answer_business_question",
         (client) => answerBusinessQuestion(client, ctx.orgId, question, { year, limit }),
-        (data) => `Answered ${data.question} with ${data.rows.length} company-scoped result(s).`,
+        (data) => withJson(`Answered ${data.question} with ${data.rows.length} company-scoped result(s).`, data),
       ),
     compareDesigns: ({ question, year, limit }: z.infer<typeof BusinessQuestionInputSchema>) =>
       runSalesQuery(
@@ -950,7 +957,10 @@ export function createSalesToolHandlers(
         "create_order",
         (client) => createOrder(client, ctx.orgId, { orderId, customerId, orderDate, items }),
         (data) =>
-          `Created order ${data.orderId} for ${data.unitsSold} unit(s), totaling ${data.revenueCents} cents.`,
+          withJson(
+            `Created order ${data.orderId} for ${data.unitsSold} unit(s), totaling ${data.revenueCents} cents.`,
+            data,
+          ),
       ),
     copyDemoSales: () => {
       if (ctx.role !== "admin") {
@@ -1197,7 +1207,7 @@ export async function createServer(
             tier: ctx.tier,
           });
         });
-        return structured("Verified the database route for your current company.", identity);
+        return structuredWithJson("Verified the database route for your current company.", identity);
       } catch (error) {
         console.error("Tenant database identity check failed", { orgId: ctx.orgId });
         return text("Could not verify the current company's database route. Please try again later.", true);
@@ -1299,7 +1309,7 @@ export async function createServer(
     rateLimitWrite(env, ctx, "add_to_draft", async (input: z.infer<typeof AddToDraftInputSchema>) => {
       try {
         const draft = await userState().addDraftItems(input.customerId, input.items);
-        return structured("Added the requested items to your private draft. No order has been created.", {
+        return structuredWithJson("Added the requested items to your private draft. No order has been created.", {
           customerId: draft.customerId,
           items: draft.items,
           updatedAt: draft.updatedAt,
@@ -1326,7 +1336,7 @@ export async function createServer(
     async () => {
       try {
         const draft = await userState().getDraftOrder();
-        return structured(
+        return structuredWithJson(
           draft ? "Read your current private draft order." : "You do not have a draft order for this company.",
           { draft },
         );

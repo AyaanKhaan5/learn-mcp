@@ -691,6 +691,7 @@ describe("cross-company access controls", () => {
         customerId: customerA,
         items: [{ productId: productA, quantity: 2 }],
       });
+      expect((add.content[0] as { text?: string })?.text).toContain(productA);
 
       const hiddenFromOtherCompany = await beta.client.callTool({
         name: "view_draft",
@@ -737,10 +738,13 @@ describe("cross-company access controls", () => {
         unitsSold: 2,
       });
       expect(submitted.isError).not.toBe(true);
-      expect((await alpha.client.callTool({
+      expect((submitted.content[0] as { text?: string })?.text).toContain(`"lineCount": 1`);
+      const afterSubmit = await alpha.client.callTool({
         name: "view_draft",
         arguments: {},
-      })).structuredContent).toEqual({ draft: null });
+      });
+      expect(afterSubmit.structuredContent).toEqual({ draft: null });
+      expect((afterSubmit.content[0] as { text?: string })?.text).toContain(`"draft": null`);
 
       const stateName = "org:company-alpha:user:user-shared-draft";
       const retryAt = Date.now() + 45_000;
@@ -1027,6 +1031,10 @@ describe("cross-company access controls", () => {
         databaseBindingName: "HYPERDRIVE_SHARED",
         tier: "shared",
       });
+      const routeText = (route.content[0] as { text?: string })?.text ?? "";
+      expect(routeText).toContain(`"databaseName": "stockroom_shared"`);
+      expect(routeText).toContain(`"tenantId": "${companyA.orgId}"`);
+      expect(routeText).toContain(`"databaseBindingName": "HYPERDRIVE_SHARED"`);
     } finally {
       await shared.client.close();
     }
